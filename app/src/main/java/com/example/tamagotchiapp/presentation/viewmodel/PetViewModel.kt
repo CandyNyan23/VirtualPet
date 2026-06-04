@@ -2,12 +2,14 @@ package com.example.tamagotchiapp.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.tamagotchiapp.domain.model.PetMood
 import com.example.tamagotchiapp.domain.repository.PetRepository
 import com.example.tamagotchiapp.domain.usecase.FeedPetUseCase
 import com.example.tamagotchiapp.domain.usecase.GetPetUseCase
 import com.example.tamagotchiapp.domain.usecase.PlayWithPetUseCase
 import com.example.tamagotchiapp.domain.usecase.SleepPetUseCase
 import com.example.tamagotchiapp.domain.usecase.UpdatePetOverTimeUseCase
+import com.example.tamagotchiapp.domain.utils.PetMoodCalculator
 import com.example.tamagotchiapp.presentation.intent.PetIntent
 import com.example.tamagotchiapp.presentation.intent.PetState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -36,13 +38,21 @@ class PetViewModel @Inject constructor(
         viewModelScope.launch {
             var pet = getPet()
 
+            val mood = PetMoodCalculator.calculateMood(
+                hunger = pet.hunger,
+                energy = pet.energy,
+                happiness = pet.happiness
+            )
+
             pet = updateOverTime(pet)
             repository.savePet(pet)
 
             _state.value = PetState(
                 hunger = pet.hunger,
                 energy = pet.energy,
-                happiness = pet.happiness
+                happiness = pet.happiness,
+                coins = pet.coins,
+                mood = mood
             )
         }
     }

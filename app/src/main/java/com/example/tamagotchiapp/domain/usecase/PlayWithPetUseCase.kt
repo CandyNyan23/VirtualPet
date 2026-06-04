@@ -12,6 +12,7 @@ class PlayWithPetUseCase(
             happiness = (pet.happiness + 15).coerceAtMost(100),
             energy = (pet.energy - 10).coerceAtLeast(0),
             hunger = (pet.hunger + 5).coerceAtMost(100),
+            coins = pet.coins + 5,
             lastUpdated = System.currentTimeMillis()
         )
 

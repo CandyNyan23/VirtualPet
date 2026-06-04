@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">TamagotchiApp</string>
+    <string name="pet_mood_happy">I\'m feeling great!</string>
+    <string name="pet_mood_hungry">I\'m hungry...</string>
+    <string name="pet_mood_sleepy">I\'m so sleepy...</string>
+    <string name="pet_mood_sad">I need some attention...</string>
+    <string name="pet_mood_normal">Let\'s spend time together!</string>
 </resources>

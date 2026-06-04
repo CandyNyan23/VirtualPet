@@ -1,29 +1,30 @@
 package com.example.tamagotchiapp.presentation.ui.screen
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.tamagotchiapp.R
+import com.example.tamagotchiapp.domain.model.PetMood
 import com.example.tamagotchiapp.presentation.intent.PetIntent
 import com.example.tamagotchiapp.presentation.intent.PetState
+import com.example.tamagotchiapp.presentation.ui.composable.ButtonsSection
+import com.example.tamagotchiapp.presentation.ui.composable.FoodGridSection
 import com.example.tamagotchiapp.presentation.ui.composable.PetSection
 import com.example.tamagotchiapp.presentation.ui.composable.StatBar
 import com.example.tamagotchiapp.presentation.viewmodel.PetViewModel
@@ -42,54 +43,105 @@ fun HomeScreenContent(
     state: PetState,
     onIntent: (PetIntent) -> Unit
 ) {
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
-        horizontalAlignment = Alignment.CenterHorizontally
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFFFFF8F2),
+                        Color(0xFFFFF0F6)
+                    )
+                )
+            )
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Row(
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                StatBar(iconRes = R.drawable.ic_hunger, value = state.hunger, color = Color.Red)
-                StatBar(iconRes = R.drawable.ic_energy, value = state.energy, color = Color.Yellow)
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                StatBar(iconRes = R.drawable.ic_happy, value = state.happiness, color = Color.Green)
-                StatBar(iconRes = R.drawable.ic_coin, value = 545, color = Color.LightGray)
-            }
-        }
-
-        //Pet
-        PetSection(
-            petName = "Hammy",
-            imageRes = R.drawable.pet
-        )
-
-        // Buttons (Bottom)
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Button(onClick = { onIntent(PetIntent.Feed) }) {
-                Text("Feed \uD83C\uDF54")
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    StatBar(iconRes = R.drawable.ic_hunger, value = state.hunger, color = Color.Red)
+                    StatBar(iconRes = R.drawable.ic_energy, value = state.energy, color = Color.Yellow)
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    StatBar(iconRes = R.drawable.ic_happy, value = state.happiness, color = Color.Green)
+                    StatBar(iconRes = R.drawable.ic_coin, value = state.coins, color = Color.LightGray)
+                }
             }
 
-            Button(onClick = { onIntent(PetIntent.Play) }) {
-                Text("Play 🎮")
+            //Pet
+            val petImage = when(state.mood) {
+
+                PetMood.HAPPY ->
+                    R.drawable.pet
+
+                PetMood.HUNGRY ->
+                    R.drawable.pet
+
+                PetMood.SLEEPY ->
+                    R.drawable.pet
+
+                PetMood.SAD ->
+                    R.drawable.pet
+
+                PetMood.NORMAL ->
+                    R.drawable.pet
             }
 
-            Button(onClick = { onIntent(PetIntent.Sleep) }) {
-                Text("Sleep 😴")
+            val petMessage = when(state.mood) {
+
+                PetMood.HAPPY ->
+                    stringResource(R.string.pet_mood_happy)
+
+                PetMood.HUNGRY ->
+                    stringResource(R.string.pet_mood_hungry)
+
+                PetMood.SLEEPY ->
+                    stringResource(R.string.pet_mood_sleepy)
+
+                PetMood.SAD ->
+                    stringResource(R.string.pet_mood_sad)
+
+                PetMood.NORMAL ->
+                    stringResource(R.string.pet_mood_normal)
             }
+
+            PetSection(
+                petName = "Hammy",
+                imageRes = petImage,
+                message = petMessage
+            )
+
+            // Buttons
+            ButtonsSection(
+
+                onFeedClick = {
+                    onIntent(PetIntent.Feed)
+                },
+
+                onPlayClick = {
+                    onIntent(PetIntent.Play)
+                },
+
+                onSleepClick = {
+                    onIntent(PetIntent.Sleep)
+                }
+            )
+
+            FoodGridSection()
         }
     }
 }

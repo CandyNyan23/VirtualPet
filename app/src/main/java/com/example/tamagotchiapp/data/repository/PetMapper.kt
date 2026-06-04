@@ -7,6 +7,7 @@ fun PetEntity.toDomain() = Pet(
     hunger = hunger,
     energy = energy,
     happiness = happiness,
+    coins = coins,
     lastUpdated = lastUpdated
 )
 
@@ -14,5 +15,6 @@ fun Pet.toEntity() = PetEntity(
     hunger = hunger,
     energy = energy,
     happiness = happiness,
+    coins = coins,
     lastUpdated = lastUpdated
 )

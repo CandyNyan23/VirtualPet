@@ -1,5 +1,6 @@
 package com.example.tamagotchiapp.presentation.ui.composable
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,12 +49,17 @@ fun StatBar(
                 .width(120.dp)
                 .height(28.dp)
                 .clip(RoundedCornerShape(50))
-                .background(Color.LightGray)
+                .background(Color(0xFFEFEFEF))
         ) {
+            val animatedProgress by animateFloatAsState(
+                targetValue = value / 100f,
+                label = "progress"
+            )
+
             Box(
                 modifier = Modifier
                     .fillMaxHeight()
-                    .fillMaxWidth(value / 100f)
+                    .fillMaxWidth(animatedProgress)
                     .clip(RoundedCornerShape(50))
                     .background(color)
             )
