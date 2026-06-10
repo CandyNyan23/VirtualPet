@@ -22,7 +22,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.tamagotchiapp.R
-import com.example.tamagotchiapp.domain.model.FoodItem
+import com.example.tamagotchiapp.domain.model.Food
+import com.example.tamagotchiapp.presentation.model.FoodItem
 
 @Composable
 fun FoodItemCard(
@@ -53,13 +54,13 @@ fun FoodItemCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = item.name,
+                text = item.food.name,
                 fontWeight = FontWeight.SemiBold,
                 color = Color(0xFF5A4A42)
             )
             Spacer(modifier = Modifier.size(3.dp))
             Text(
-                text = "🪙 ${item.price}",
+                text = "🪙 ${item.food.price}",
             )
         }
     }
@@ -68,12 +69,16 @@ fun FoodItemCard(
 @Preview(showBackground = true)
 @Composable
 fun FoodItemCardPreview() {
+
     FoodItemCard(
         item = FoodItem(
-            name = "Apple",
-            imageRes = R.drawable.ic_coin,
-            price = 10,
-            hungerRestore = 15
+            food = Food(
+                id = 1,
+                name = "Banana",
+                price = 25,
+                hungerRestore = 4
+            ),
+            imageRes = R.drawable.ic_coin
         ),
         onClick = {}
     )

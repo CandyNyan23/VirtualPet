@@ -6,6 +6,7 @@ import com.example.tamagotchiapp.data.local.AppDatabase
 import com.example.tamagotchiapp.data.repository.PetDao
 import com.example.tamagotchiapp.data.repository.PetRepositoryImpl
 import com.example.tamagotchiapp.domain.repository.PetRepository
+import com.example.tamagotchiapp.domain.usecase.BuyFoodUseCase
 import com.example.tamagotchiapp.domain.usecase.FeedPetUseCase
 import com.example.tamagotchiapp.domain.usecase.GetPetUseCase
 import com.example.tamagotchiapp.domain.usecase.PlayWithPetUseCase
@@ -58,4 +59,8 @@ object AppModule {
     @Provides
     fun providePlayPetUseCase(repo: PetRepository) =
         PlayWithPetUseCase(repo)
+
+    @Provides
+    fun buyFoodUseCase(repo: PetRepository) =
+        BuyFoodUseCase(repo)
 }

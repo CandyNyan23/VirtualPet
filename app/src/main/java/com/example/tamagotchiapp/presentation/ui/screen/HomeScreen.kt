@@ -20,9 +20,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.tamagotchiapp.R
+import com.example.tamagotchiapp.domain.catalog.FoodCatalog
 import com.example.tamagotchiapp.domain.model.PetMood
 import com.example.tamagotchiapp.presentation.intent.PetIntent
 import com.example.tamagotchiapp.presentation.intent.PetState
+import com.example.tamagotchiapp.presentation.model.FoodItem
 import com.example.tamagotchiapp.presentation.ui.composable.ButtonsSection
 import com.example.tamagotchiapp.presentation.ui.composable.FoodGridSection
 import com.example.tamagotchiapp.presentation.ui.composable.PetSection
@@ -141,7 +143,31 @@ fun HomeScreenContent(
                 }
             )
 
-            FoodGridSection()
+            val foodItems = FoodCatalog.foods.map { food ->
+
+                FoodItem(
+                    food = food,
+                    imageRes = when (food.id) {
+
+                        1 -> R.drawable.ic_coin
+
+                        2 -> R.drawable.ic_coin
+
+                        3 -> R.drawable.ic_coin
+
+                        4 -> R.drawable.ic_coin
+
+                        else -> R.drawable.ic_coin
+                    }
+                )
+            }
+
+            FoodGridSection(
+                items = foodItems,
+                onFoodClick = { food ->
+                    onIntent(PetIntent.BuyFood(food))
+                }
+            )
         }
     }
 }

@@ -2,8 +2,8 @@ package com.example.tamagotchiapp.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.tamagotchiapp.domain.model.PetMood
 import com.example.tamagotchiapp.domain.repository.PetRepository
+import com.example.tamagotchiapp.domain.usecase.BuyFoodUseCase
 import com.example.tamagotchiapp.domain.usecase.FeedPetUseCase
 import com.example.tamagotchiapp.domain.usecase.GetPetUseCase
 import com.example.tamagotchiapp.domain.usecase.PlayWithPetUseCase
@@ -24,6 +24,7 @@ class PetViewModel @Inject constructor(
     private val feedPet: FeedPetUseCase,
     private val playPet: PlayWithPetUseCase,
     private val sleepPet: SleepPetUseCase,
+    private val buyFoodUseCase: BuyFoodUseCase,
     private val updateOverTime: UpdatePetOverTimeUseCase,
     private val repository: PetRepository
 ): ViewModel() {
@@ -76,6 +77,13 @@ class PetViewModel @Inject constructor(
             is PetIntent.Sleep -> {
                 viewModelScope.launch {
                     sleepPet()
+                    loadPet()
+                }
+            }
+
+            is PetIntent.BuyFood -> {
+                viewModelScope.launch {
+                    buyFoodUseCase(intent.food)
                     loadPet()
                 }
             }

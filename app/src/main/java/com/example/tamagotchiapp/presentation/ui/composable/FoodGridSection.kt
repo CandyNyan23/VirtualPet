@@ -10,43 +10,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.tamagotchiapp.R
-import com.example.tamagotchiapp.domain.model.FoodItem
+import com.example.tamagotchiapp.domain.catalog.FoodCatalog
+import com.example.tamagotchiapp.domain.model.Food
+import com.example.tamagotchiapp.presentation.model.FoodItem
 
 @Composable
-fun FoodGridSection() {
-
-    val foodItems = listOf(
-        FoodItem(
-            "Cookie", R.drawable.ic_coin,
-            price = 5,
-            hungerRestore = 10
-        ),
-        FoodItem(
-            "Pizza", R.drawable.ic_coin,
-            price = 10,
-            hungerRestore = 15
-        ),
-        FoodItem(
-            "Strawberry", R.drawable.ic_coin,
-            price = 10,
-            hungerRestore = 15
-        ),
-        FoodItem(
-            "Carrot", R.drawable.ic_coin,
-            price = 15,
-            hungerRestore = 15
-        )
-    )
+fun FoodGridSection(
+    items: List<FoodItem>,
+    onFoodClick: (Food) -> Unit
+) {
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         modifier = Modifier.height(300.dp),
         contentPadding = PaddingValues(8.dp)
     ) {
-        items(foodItems) {item ->
+        items(items) {item ->
             FoodItemCard(
                 item = item,
-                onClick = {}
+                onClick = {
+                    onFoodClick(item.food)
+                }
             )
         }
     }
@@ -55,5 +39,23 @@ fun FoodGridSection() {
 @Preview(showBackground = true)
 @Composable
 fun FoodGridSectionPreview() {
-    FoodGridSection()
+    val foodItems = FoodCatalog.foods.map { food ->
+
+        FoodItem(
+            food = food,
+            imageRes = when (food.id) {
+
+                1 -> R.drawable.ic_coin
+
+                2 -> R.drawable.ic_coin
+
+                3 -> R.drawable.ic_coin
+
+                4 -> R.drawable.ic_coin
+
+                else -> R.drawable.ic_coin
+            }
+        )
+    }
+    FoodGridSection(foodItems, onFoodClick = {})
 }

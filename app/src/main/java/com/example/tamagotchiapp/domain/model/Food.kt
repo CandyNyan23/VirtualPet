@@ -1,8 +1,8 @@
 package com.example.tamagotchiapp.domain.model
 
-data class FoodItem(
+data class Food(
+    val id: Int,
     val name: String,
-    val imageRes: Int,
     val price: Int,
     val hungerRestore: Int
 )
