@@ -8,9 +8,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -25,6 +29,7 @@ import com.example.tamagotchiapp.domain.model.PetMood
 import com.example.tamagotchiapp.presentation.intent.PetIntent
 import com.example.tamagotchiapp.presentation.intent.PetState
 import com.example.tamagotchiapp.presentation.model.FoodItem
+import com.example.tamagotchiapp.presentation.model.UiEvent
 import com.example.tamagotchiapp.presentation.ui.composable.ButtonsSection
 import com.example.tamagotchiapp.presentation.ui.composable.FoodGridSection
 import com.example.tamagotchiapp.presentation.ui.composable.PetSection
@@ -34,8 +39,26 @@ import com.example.tamagotchiapp.presentation.viewmodel.PetViewModel
 @Composable
 fun HomeScreen(viewModel: PetViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
+    val snackbarHostState = remember {
+        SnackbarHostState()
+    }
+    LaunchedEffect(Unit) {
+
+        viewModel.uiEvents.collect { event ->
+
+            when(event) {
+
+                is UiEvent.ShowMessage -> {
+                    snackbarHostState.showSnackbar(
+                        event.message
+                    )
+                }
+            }
+        }
+    }
     HomeScreenContent(
         state = state,
+        snackbarHostState = snackbarHostState,
         onIntent = { viewModel.processIntent(it) }
     )
 }
@@ -43,6 +66,7 @@ fun HomeScreen(viewModel: PetViewModel = hiltViewModel()) {
 @Composable
 fun HomeScreenContent(
     state: PetState,
+    snackbarHostState: SnackbarHostState,
     onIntent: (PetIntent) -> Unit
 ) {
     Box(
@@ -64,6 +88,7 @@ fun HomeScreenContent(
             verticalArrangement = Arrangement.SpaceBetween,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // ... existing StatBar rows ...
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -169,6 +194,11 @@ fun HomeScreenContent(
                 }
             )
         }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
     }
 }
 
@@ -181,6 +211,7 @@ fun HomeScreenPreview() {
             energy = 70,
             happiness = 80
         ),
+        snackbarHostState = SnackbarHostState(),
         onIntent = {}
     )
 }

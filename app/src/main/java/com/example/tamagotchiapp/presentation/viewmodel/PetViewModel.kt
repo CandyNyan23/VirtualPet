@@ -12,9 +12,12 @@ import com.example.tamagotchiapp.domain.usecase.UpdatePetOverTimeUseCase
 import com.example.tamagotchiapp.domain.utils.PetMoodCalculator
 import com.example.tamagotchiapp.presentation.intent.PetIntent
 import com.example.tamagotchiapp.presentation.intent.PetState
+import com.example.tamagotchiapp.presentation.model.UiEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -30,6 +33,10 @@ class PetViewModel @Inject constructor(
 ): ViewModel() {
     private val _state = MutableStateFlow(PetState())
     val state: StateFlow<PetState> = _state
+
+    private val _uiEvents = MutableSharedFlow<UiEvent>()
+
+    val uiEvents = _uiEvents.asSharedFlow()
 
     init {
         loadPet()
@@ -83,8 +90,12 @@ class PetViewModel @Inject constructor(
 
             is PetIntent.BuyFood -> {
                 viewModelScope.launch {
-                    buyFoodUseCase(intent.food)
-                    loadPet()
+                    val success = buyFoodUseCase(intent.food)
+                    if (success) {
+                        loadPet()
+                    } else {
+                        _uiEvents.emit(UiEvent.ShowMessage("Not enough coins!"))
+                    }
                 }
             }
         }

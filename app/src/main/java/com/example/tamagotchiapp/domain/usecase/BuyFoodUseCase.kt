@@ -9,12 +9,12 @@ class BuyFoodUseCase(
 
     suspend operator fun invoke(
         food: Food
-    ) {
+    ): Boolean {
 
         val pet = repository.getPet()
 
         if (pet.coins < food.price) {
-            return
+            return false
         }
 
         val updated = pet.copy(
@@ -29,5 +29,6 @@ class BuyFoodUseCase(
         )
 
         repository.savePet(updated)
+        return true
     }
 }
