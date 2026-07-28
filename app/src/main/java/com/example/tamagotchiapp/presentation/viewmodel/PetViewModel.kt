@@ -6,8 +6,10 @@ import com.example.tamagotchiapp.domain.repository.PetRepository
 import com.example.tamagotchiapp.domain.usecase.BuyFoodUseCase
 import com.example.tamagotchiapp.domain.usecase.FeedPetUseCase
 import com.example.tamagotchiapp.domain.usecase.GetPetUseCase
+import com.example.tamagotchiapp.domain.usecase.InteractWithPetUseCase
 import com.example.tamagotchiapp.domain.usecase.PlayWithPetUseCase
 import com.example.tamagotchiapp.domain.usecase.SleepPetUseCase
+import com.example.tamagotchiapp.domain.usecase.UpdatePetNameUseCase
 import com.example.tamagotchiapp.domain.usecase.UpdatePetOverTimeUseCase
 import com.example.tamagotchiapp.domain.utils.PetMoodCalculator
 import com.example.tamagotchiapp.presentation.intent.PetIntent
@@ -31,6 +33,8 @@ class PetViewModel @Inject constructor(
     private val sleepPet: SleepPetUseCase,
     private val buyFoodUseCase: BuyFoodUseCase,
     private val updateOverTime: UpdatePetOverTimeUseCase,
+    private val interactWithPet: InteractWithPetUseCase,
+    private val updatePetName: UpdatePetNameUseCase,
     private val repository: PetRepository
 ): ViewModel() {
     private val _state = MutableStateFlow(PetState())
@@ -68,6 +72,7 @@ class PetViewModel @Inject constructor(
             repository.savePet(pet)
 
             _state.value = PetState(
+                name = pet.name,
                 hunger = pet.hunger,
                 energy = pet.energy,
                 happiness = pet.happiness,
@@ -120,6 +125,23 @@ class PetViewModel @Inject constructor(
                     } else {
                         _uiEvents.emit(UiEvent.ShowMessage("Not enough coins!"))
                     }
+                }
+            }
+
+            is PetIntent.SetName -> {
+                viewModelScope.launch {
+                    updatePetName(intent.name)
+                    loadPet()
+                }
+            }
+
+            is PetIntent.Interact -> {
+                viewModelScope.launch {
+                    val newLevel = interactWithPet()
+                    if (newLevel > 0) {
+                        _uiEvents.emit(UiEvent.LevelUp(newLevel))
+                    }
+                    loadPet()
                 }
             }
         }

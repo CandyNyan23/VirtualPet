@@ -14,6 +14,7 @@ abstract class AppDatabase : RoomDatabase() {
 @Entity(tableName = "pet")
 data class PetEntity(
     @PrimaryKey val id: Int = 0,
+    val name: String,
     val hunger: Int,
     val energy: Int,
     val happiness: Int,

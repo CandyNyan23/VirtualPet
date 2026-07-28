@@ -9,8 +9,10 @@ import com.example.tamagotchiapp.domain.repository.PetRepository
 import com.example.tamagotchiapp.domain.usecase.BuyFoodUseCase
 import com.example.tamagotchiapp.domain.usecase.FeedPetUseCase
 import com.example.tamagotchiapp.domain.usecase.GetPetUseCase
+import com.example.tamagotchiapp.domain.usecase.InteractWithPetUseCase
 import com.example.tamagotchiapp.domain.usecase.PlayWithPetUseCase
 import com.example.tamagotchiapp.domain.usecase.SleepPetUseCase
+import com.example.tamagotchiapp.domain.usecase.UpdatePetNameUseCase
 import com.example.tamagotchiapp.domain.usecase.UpdatePetOverTimeUseCase
 import dagger.Module
 import dagger.Provides
@@ -59,6 +61,14 @@ object AppModule {
     @Provides
     fun providePlayPetUseCase(repo: PetRepository) =
         PlayWithPetUseCase(repo)
+
+    @Provides
+    fun provideInteractWithPetUseCase(repo: PetRepository) =
+        InteractWithPetUseCase(repo)
+
+    @Provides
+    fun provideUpdatePetNameUseCase(repo: PetRepository) =
+        UpdatePetNameUseCase(repo)
 
     @Provides
     fun buyFoodUseCase(repo: PetRepository) =

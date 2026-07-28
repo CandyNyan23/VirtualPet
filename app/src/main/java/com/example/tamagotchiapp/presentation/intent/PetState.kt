@@ -3,6 +3,7 @@ package com.example.tamagotchiapp.presentation.intent
 import com.example.tamagotchiapp.domain.model.PetMood
 
 data class PetState (
+    val name: String = "",
     val hunger: Int = 50,
     val energy: Int = 50,
     val happiness: Int = 50,

@@ -12,6 +12,8 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.offset
@@ -19,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,7 +37,8 @@ import com.example.tamagotchiapp.R
 fun PetSection(
     petName: String,
     imageRes: Int,
-    message: String
+    message: String,
+    onPetClick: () -> Unit = {}
 ) {
 
     Column(
@@ -42,7 +46,7 @@ fun PetSection(
     ) {
 
         Text(
-            text = petName,
+            text = if (petName.isEmpty()) "Unnamed Pet" else petName,
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
             color = Color(0xFF3A2E2E)
@@ -74,6 +78,11 @@ fun PetSection(
                 modifier = Modifier
                     .size(300.dp)
                     .offset(y = offsetY.dp)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onPetClick
+                    )
             )
         }
 
