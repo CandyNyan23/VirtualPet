@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import java.util.Calendar
 import com.example.tamagotchiapp.R
 import com.example.tamagotchiapp.domain.catalog.FoodCatalog
 import com.example.tamagotchiapp.domain.model.PetMood
@@ -31,6 +32,7 @@ import com.example.tamagotchiapp.presentation.intent.PetState
 import com.example.tamagotchiapp.presentation.model.FoodItem
 import com.example.tamagotchiapp.presentation.model.UiEvent
 import com.example.tamagotchiapp.presentation.ui.composable.ButtonsSection
+import com.example.tamagotchiapp.presentation.ui.composable.ExperienceBar
 import com.example.tamagotchiapp.presentation.ui.composable.FoodGridSection
 import com.example.tamagotchiapp.presentation.ui.composable.PetSection
 import com.example.tamagotchiapp.presentation.ui.composable.StatBar
@@ -53,6 +55,11 @@ fun HomeScreen(viewModel: PetViewModel = hiltViewModel()) {
                         event.message
                     )
                 }
+                is UiEvent.LevelUp -> {
+                    snackbarHostState.showSnackbar(
+                        "Level Up! Now Level ${event.newLevel}!"
+                    )
+                }
             }
         }
     }
@@ -69,15 +76,21 @@ fun HomeScreenContent(
     snackbarHostState: SnackbarHostState,
     onIntent: (PetIntent) -> Unit
 ) {
+    val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+    val isNight = hour < 6 || hour > 19
+
+    val backgroundColors = if (isNight) {
+        listOf(Color(0xFF1A237E), Color(0xFF121212))
+    } else {
+        listOf(Color(0xFFFFF8F2), Color(0xFFFFF0F6))
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFFFFF8F2),
-                        Color(0xFFFFF0F6)
-                    )
+                    colors = backgroundColors
                 )
             )
     ) {
@@ -88,11 +101,16 @@ fun HomeScreenContent(
             verticalArrangement = Arrangement.SpaceBetween,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // ... existing StatBar rows ...
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                ExperienceBar(
+                    level = state.level,
+                    experience = state.experience,
+                    maxExperience = state.maxExperience
+                )
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -174,15 +192,22 @@ fun HomeScreenContent(
                     food = food,
                     imageRes = when (food.id) {
 
-                        1 -> R.drawable.ic_coin
+                        1 -> R.drawable.ic_hunger
 
-                        2 -> R.drawable.ic_coin
+                        2 -> R.drawable.ic_happy
 
-                        3 -> R.drawable.ic_coin
+                        3 -> R.drawable.ic_energy
 
                         4 -> R.drawable.ic_coin
 
                         else -> R.drawable.ic_coin
+                    },
+                    backgroundColor = when (food.id) {
+                        1 -> Color(0xFFFFE0B2) // Orange-ish
+                        2 -> Color(0xFFC8E6C9) // Green-ish
+                        3 -> Color(0xFFB3E5FC) // Blue-ish
+                        4 -> Color(0xFFF8BBD0) // Pink-ish
+                        else -> Color(0xFFFFF4E8)
                     }
                 )
             }

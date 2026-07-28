@@ -18,5 +18,7 @@ data class PetEntity(
     val energy: Int,
     val happiness: Int,
     val coins: Int,
+    val level: Int,
+    val experience: Int,
     val lastUpdated: Long
 )

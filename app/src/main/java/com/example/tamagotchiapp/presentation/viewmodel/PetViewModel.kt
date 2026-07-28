@@ -14,10 +14,12 @@ import com.example.tamagotchiapp.presentation.intent.PetIntent
 import com.example.tamagotchiapp.presentation.intent.PetState
 import com.example.tamagotchiapp.presentation.model.UiEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -40,6 +42,16 @@ class PetViewModel @Inject constructor(
 
     init {
         loadPet()
+        startPetTimer()
+    }
+
+    private fun startPetTimer() {
+        viewModelScope.launch {
+            while (isActive) {
+                delay(60000) // Update every minute
+                loadPet()
+            }
+        }
     }
 
     private fun loadPet() {
@@ -60,6 +72,9 @@ class PetViewModel @Inject constructor(
                 energy = pet.energy,
                 happiness = pet.happiness,
                 coins = pet.coins,
+                level = pet.level,
+                experience = pet.experience,
+                maxExperience = pet.level * 100,
                 mood = mood
             )
         }
@@ -69,14 +84,20 @@ class PetViewModel @Inject constructor(
         when (intent) {
             is PetIntent.Feed -> {
                 viewModelScope.launch {
-                    feedPet()
+                    val newLevel = feedPet()
+                    if (newLevel > 0) {
+                        _uiEvents.emit(UiEvent.LevelUp(newLevel))
+                    }
                     loadPet()
                 }
             }
 
             is PetIntent.Play -> {
                 viewModelScope.launch {
-                    playPet()
+                    val newLevel = playPet()
+                    if (newLevel > 0) {
+                        _uiEvents.emit(UiEvent.LevelUp(newLevel))
+                    }
                     loadPet()
                 }
             }
@@ -90,8 +111,11 @@ class PetViewModel @Inject constructor(
 
             is PetIntent.BuyFood -> {
                 viewModelScope.launch {
-                    val success = buyFoodUseCase(intent.food)
+                    val (success, newLevel) = buyFoodUseCase(intent.food)
                     if (success) {
+                        if (newLevel > 0) {
+                            _uiEvents.emit(UiEvent.LevelUp(newLevel))
+                        }
                         loadPet()
                     } else {
                         _uiEvents.emit(UiEvent.ShowMessage("Not enough coins!"))

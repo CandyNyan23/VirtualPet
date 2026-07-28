@@ -35,7 +35,7 @@ fun FoodItemCard(
             .size(120.dp),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
-            containerColor = Color(0xFFFFF4E8)
+            containerColor = item.backgroundColor
         ),
         onClick = onClick
     ) {

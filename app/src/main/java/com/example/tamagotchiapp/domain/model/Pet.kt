@@ -5,5 +5,7 @@ data class Pet(
     val energy: Int,
     val happiness: Int,
     val coins: Int,
+    val level: Int = 1,
+    val experience: Int = 0,
     val lastUpdated: Long
 )

@@ -9,7 +9,15 @@ class PetRepositoryImpl(
 
     override suspend fun getPet(): Pet {
         return dao.getPet()?.toDomain()
-            ?: Pet(50, 50, 50, 0, System.currentTimeMillis())
+            ?: Pet(
+                hunger = 50,
+                energy = 50,
+                happiness = 50,
+                coins = 0,
+                level = 1,
+                experience = 0,
+                lastUpdated = System.currentTimeMillis()
+            )
     }
 
     override suspend fun savePet(pet: Pet) {

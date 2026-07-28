@@ -8,6 +8,8 @@ fun PetEntity.toDomain() = Pet(
     energy = energy,
     happiness = happiness,
     coins = coins,
+    level = level,
+    experience = experience,
     lastUpdated = lastUpdated
 )
 
@@ -16,5 +18,7 @@ fun Pet.toEntity() = PetEntity(
     energy = energy,
     happiness = happiness,
     coins = coins,
+    level = level,
+    experience = experience,
     lastUpdated = lastUpdated
 )

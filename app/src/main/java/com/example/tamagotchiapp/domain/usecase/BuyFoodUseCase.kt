@@ -2,6 +2,7 @@ package com.example.tamagotchiapp.domain.usecase
 
 import com.example.tamagotchiapp.domain.model.Food
 import com.example.tamagotchiapp.domain.repository.PetRepository
+import com.example.tamagotchiapp.domain.utils.LevelingUtils
 
 class BuyFoodUseCase(
     private val repository: PetRepository
@@ -9,15 +10,15 @@ class BuyFoodUseCase(
 
     suspend operator fun invoke(
         food: Food
-    ): Boolean {
+    ): Pair<Boolean, Int> {
 
         val pet = repository.getPet()
 
         if (pet.coins < food.price) {
-            return false
+            return false to 0
         }
 
-        val updated = pet.copy(
+        val updatedStats = pet.copy(
 
             coins = pet.coins - food.price,
 
@@ -28,7 +29,10 @@ class BuyFoodUseCase(
             lastUpdated = System.currentTimeMillis()
         )
 
-        repository.savePet(updated)
-        return true
+        val levelingResult = LevelingUtils.addExperience(updatedStats, food.hungerRestore)
+
+        repository.savePet(levelingResult.pet)
+        
+        return true to (if (levelingResult.leveledUp) levelingResult.newLevel else 0)
     }
 }

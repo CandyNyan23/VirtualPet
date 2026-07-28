@@ -34,6 +34,9 @@ fun StatBar(
     value: Int,
     color: Color
 ) {
+    val isCritical = value <= 20 || (iconRes == R.drawable.ic_hunger && value >= 80)
+    val displayColor = if (isCritical) Color.Magenta else color
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -61,7 +64,7 @@ fun StatBar(
                     .fillMaxHeight()
                     .fillMaxWidth(animatedProgress)
                     .clip(RoundedCornerShape(50))
-                    .background(color)
+                    .background(displayColor)
             )
 
             Text(
